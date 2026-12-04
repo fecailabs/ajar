@@ -41,6 +41,9 @@ func Origins(target string) []Origin {
 		Origin{"https://sub." + host, "subdomain"},
 		Origin{"https://" + host + ".", "trailing-dot"},
 		Origin{"https://" + host + "%60." + attacker, "parser"},
+		Origin{"https://" + host + "_." + attacker, "parser"},
+		Origin{"https://" + host + "%0b." + attacker, "parser"},
+		Origin{"https://" + attacker + "%23." + host, "parser"},
 	)
 	for _, variant := range dotReplacements(host) {
 		origins = append(origins, Origin{"https://" + variant, "regex-dot"})

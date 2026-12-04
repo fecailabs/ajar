@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Added more lenient-parser bypass origins (underscore, vertical tab and fragment-injected
+  variants) to catch servers whose origin parser is permissive.
+
 ## 0.2.0
 
 - Added an OPTIONS preflight probe that reads credentials and allow-methods, so a
