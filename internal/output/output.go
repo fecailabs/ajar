@@ -28,6 +28,9 @@ func (w *Writer) Report(findings []scan.Finding) error {
 	for _, item := range findings {
 		fmt.Fprintf(w.target, "%s %s\n", w.tag(item.Severity), item.URL)
 		fmt.Fprintf(w.target, "    origin %s -> allow-origin %s (credentials %t)\n", item.Origin, item.Allowed, item.Credentials)
+		if item.Methods != "" {
+			fmt.Fprintf(w.target, "    allow-methods %s\n", item.Methods)
+		}
 		fmt.Fprintf(w.target, "    %s\n", item.Detail)
 	}
 	return nil

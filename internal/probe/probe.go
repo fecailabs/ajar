@@ -22,23 +22,46 @@ func token() string {
 
 func Origins(target string) []Origin {
 	host := hostOf(target)
-	mark := token()
-	attacker := "ajar" + mark + ".example"
+	attacker := "ajar" + token() + ".example"
 
 	origins := []Origin{
 		{"https://" + attacker, "arbitrary"},
 		{"http://" + attacker, "arbitrary-insecure"},
 		{"null", "null"},
 	}
-	if host != "" {
-		origins = append(origins,
-			Origin{"https://" + host + "." + attacker, "prefix"},
-			Origin{"https://" + attacker + host, "suffix"},
-			Origin{"https://" + host + attacker, "startswith"},
-			Origin{"https://sub." + host, "subdomain"},
-		)
+	if host == "" {
+		return origins
+	}
+
+	origins = append(origins,
+		Origin{"http://" + host, "downgrade"},
+		Origin{"https://" + host + ":1337", "port"},
+		Origin{"https://" + host + "." + attacker, "prefix"},
+		Origin{"https://" + strings.TrimPrefix(attacker, "ajar") + host, "suffix"},
+		Origin{"https://sub." + host, "subdomain"},
+		Origin{"https://" + host + ".", "trailing-dot"},
+		Origin{"https://" + host + "%60." + attacker, "parser"},
+	)
+	for _, variant := range dotReplacements(host) {
+		origins = append(origins, Origin{"https://" + variant, "regex-dot"})
 	}
 	return origins
+}
+
+func dotReplacements(host string) []string {
+	labels := strings.Split(host, ".")
+	if len(labels) < 2 {
+		return nil
+	}
+	var out []string
+	for index := 0; index < len(labels)-1; index++ {
+		clone := make([]string, len(labels))
+		copy(clone, labels)
+		clone[index] = clone[index] + "x" + clone[index+1]
+		clone = append(clone[:index+1], clone[index+2:]...)
+		out = append(out, strings.Join(clone, "."))
+	}
+	return out
 }
 
 func hostOf(target string) string {
@@ -50,4 +73,8 @@ func hostOf(target string) string {
 		return ""
 	}
 	return strings.ToLower(parsed.Hostname())
+}
+
+func Host(target string) string {
+	return hostOf(target)
 }

@@ -11,8 +11,14 @@ cross-origin by an attacker.
   mistakes:
   - an arbitrary attacker origin (and an insecure `http://` variant),
   - the `null` origin (reachable from sandboxed iframes and `data:` documents),
-  - host-derived bypasses: `host.attacker`, `attackerhost`, `hostattacker` and
-    `sub.host`, which catch naive prefix, suffix, substring and any-subdomain checks.
+  - the site's own `http://` origin (TLS-downgrade trust) and a port-only variant,
+  - host-derived bypasses: `host.attacker` (prefix), an `endsWith`-matching suffix,
+    `sub.host` (any-subdomain), an unescaped-dot regex variant, a trailing-dot host and a
+    lenient-parser variant.
+- An OPTIONS preflight probe that reads `Access-Control-Allow-Credentials` and
+  `Access-Control-Allow-Methods`, so a credentialed misconfiguration that only appears on
+  preflight is still graded critical.
+- Passive detection of a reflected unrelated third-party origin.
 - Severity grading from the reflected origin class and whether credentials are allowed: a
   reflected attacker origin with credentials is critical, without credentials high, an
   any-subdomain reflection is medium, and a bare wildcard is informational.

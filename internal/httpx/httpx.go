@@ -51,13 +51,27 @@ type Response struct {
 }
 
 func (c *Client) Get(target, origin string) (*Response, error) {
-	request, err := http.NewRequest("GET", target, nil)
+	return c.request("GET", target, origin, nil)
+}
+
+func (c *Client) Preflight(target, origin string) (*Response, error) {
+	return c.request("OPTIONS", target, origin, map[string]string{
+		"Access-Control-Request-Method":  "PUT",
+		"Access-Control-Request-Headers": "authorization,content-type",
+	})
+}
+
+func (c *Client) request(method, target, origin string, extra map[string]string) (*Response, error) {
+	request, err := http.NewRequest(method, target, nil)
 	if err != nil {
 		return nil, err
 	}
 	request.Header.Set("User-Agent", c.options.Agent)
 	if origin != "" {
 		request.Header.Set("Origin", origin)
+	}
+	for key, value := range extra {
+		request.Header.Set(key, value)
 	}
 	for _, raw := range c.options.Headers {
 		if key, value, ok := splitHeader(raw); ok {

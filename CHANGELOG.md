@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+
+- Added an OPTIONS preflight probe that reads credentials and allow-methods, so a
+  credentialed misconfiguration surfaced only on preflight is no longer downgraded.
+- Fixed the suffix bypass origin, which previously glued the whole host to the attacker
+  label and produced an origin that did not actually trip an endsWith check.
+- Added TLS-downgrade (the site's own http origin), port-only, unescaped-dot regex,
+  trailing-dot and lenient-parser origin probes.
+- Added passive detection of a reflected unrelated third-party origin.
+- Reported allow-methods on findings and refined per-class severity.
+
 ## 0.1.0
 
 Initial release.
